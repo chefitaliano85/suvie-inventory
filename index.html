@@ -1,0 +1,3302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suvie Warehouse - Raw Materials Inventory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .alerts-banner {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 30px;
+            display: none;
+        }
+
+        .alerts-banner.active {
+            display: block;
+        }
+
+        .alerts-banner h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .alert-item {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .search-filter {
+            padding: 20px 30px;
+            background: white;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stats {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h4 {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-low {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .status-normal {
+            background: #51cf66;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: #4dabf7;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #339af0;
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #fa5252;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .export-buttons {
+            padding: 20px 30px;
+            background: white;
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .btn-export {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #218838;
+        }
+
+        .barcode-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .barcode-section img {
+            margin: 10px 0;
+        }
+
+        .barcode-info {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+
+        .expiring-badge {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .expired-badge {
+            background: #dc3545;
+            color: white;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 5px;
+            padding: 20px 30px 0;
+            background: white;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e9ecef;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .lot-entry {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .lot-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .btn-print {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #138496;
+        }
+
+        .connection-status {
+            transition: all 0.3s;
+        }
+
+        .connection-status.connected {
+            background: #d4edda !important;
+            border-bottom-color: #28a745 !important;
+        }
+
+        .connection-status.error {
+            background: #f8d7da !important;
+            border-bottom-color: #dc3545 !important;
+        }
+
+        .bulk-receive-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4dabf7;
+        }
+
+        .bulk-receive-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 2fr 2fr;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .bulk-receive-row input {
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+        }
+
+        .count-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s;
+        }
+
+        .count-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .count-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .count-row input {
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .variance {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .variance-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .variance-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .variance-zero {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .instructions h4 {
+            margin-bottom: 10px;
+            color: #0066cc;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .sku-summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .sku-summary-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .sku-summary-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        .sku-summary-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .sku-summary-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .sku-summary-row {
+            cursor: pointer;
+        }
+
+        .sku-detail-row {
+            background: #f8f9fa !important;
+        }
+
+        .sku-detail-content {
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+
+        .lot-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e7f3ff;
+            border: 1px solid #4dabf7;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Raw Materials Inventory</h1>
+            <p>Suvie Warehouse - Indianapolis</p>
+        </div>
+
+        <div class="connection-status" id="connectionStatus" style="padding: 15px 30px; background: #fff3cd; border-bottom: 2px solid #ffc107; display: flex; justify-content: space-between; align-items: center;">
+            <span id="statusText">⚠️ Not Connected to Google Sheets - Using Local Storage</span>
+            <button class="btn btn-secondary" onclick="toggleSettings()" style="padding: 6px 15px; font-size: 0.9em;">⚙️ Settings</button>
+        </div>
+
+        <div id="settingsPanel" style="display: none; padding: 30px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+            <h3 style="color: #667eea; margin-bottom: 15px;">Google Sheets Integration</h3>
+            <div style="background: #e7f3ff; border-left: 4px solid #4dabf7; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+                <p><strong>Enable multi-user access by connecting to Google Sheets</strong></p>
+                <p style="margin-top: 10px; font-size: 0.9em;">All team members can access the same inventory in real-time when connected.</p>
+            </div>
+            
+            <div id="localFileWarning" style="background: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; margin-bottom: 20px; border-radius: 5px; display: none;">
+                <h4 style="margin-bottom: 10px; color: #721c24;">⚠️ Hosting Required for Google Sheets</h4>
+                <p style="font-size: 0.9em; color: #721c24; margin-bottom: 10px;">You're opening this file directly from your computer. To connect to Google Sheets, the file must be hosted on a web server.</p>
+                <p style="font-size: 0.9em; color: #721c24; margin-bottom: 10px;"><strong>Quick solution - Run a local server:</strong></p>
+                <ol style="margin-left: 20px; font-size: 0.9em; color: #721c24;">
+                    <li>Open Command Prompt/Terminal in the folder containing this file</li>
+                    <li>Run: <code style="background: #fff; padding: 2px 6px; border-radius: 3px;">python -m http.server 8000</code></li>
+                    <li>Open browser to: <code style="background: #fff; padding: 2px 6px; border-radius: 3px;">http://localhost:8000</code></li>
+                </ol>
+                <p style="font-size: 0.85em; color: #721c24; margin-top: 10px;"><em>Or host on your company network/intranet for team access.</em></p>
+            </div>
+            
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+                <h4 style="margin-bottom: 10px; color: #856404;">📋 Setup Instructions:</h4>
+                <ol style="margin-left: 20px; font-size: 0.9em; color: #856404;">
+                    <li style="margin-bottom: 8px;"><strong>Create a Google Sheet</strong> - Go to sheets.google.com and create a new spreadsheet</li>
+                    <li style="margin-bottom: 8px;"><strong>Get Sheet ID</strong> - Copy the ID from the URL: docs.google.com/spreadsheets/d/<strong>SHEET_ID</strong>/edit</li>
+                    <li style="margin-bottom: 8px;"><strong>Open Apps Script</strong> - In your sheet, go to <em>Extensions → Apps Script</em></li>
+                    <li style="margin-bottom: 8px;"><strong>Paste the Code</strong> - Delete existing code and paste the Apps Script code (click button below)</li>
+                    <li style="margin-bottom: 8px;"><strong>Save</strong> - Click the Save icon or press Ctrl+S</li>
+                    <li style="margin-bottom: 8px;"><strong>Deploy</strong> - Click <em>Deploy → New deployment</em></li>
+                    <li style="margin-bottom: 8px;"><strong>Select Type</strong> - Click gear icon → Select <em>Web app</em></li>
+                    <li style="margin-bottom: 8px;"><strong>Configure</strong> - Set "Execute as: <strong>Me</strong>" and "Who has access: <strong>Anyone</strong>"</li>
+                    <li style="margin-bottom: 8px;"><strong>Deploy & Authorize</strong> - Click Deploy, then click "Authorize access" and allow permissions</li>
+                    <li style="margin-bottom: 8px;"><strong>Copy URL</strong> - Copy the Web App URL (ends with /exec)</li>
+                </ol>
+                <button class="btn btn-secondary" onclick="showAppsScriptCode()" style="margin-top: 10px; padding: 8px 15px; font-size: 0.9em;">📄 View Apps Script Code</button>
+                <button class="btn btn-secondary" onclick="testAppsScriptUrl()" style="margin-top: 10px; margin-left: 10px; padding: 8px 15px; font-size: 0.9em;">🔗 Test URL in New Tab</button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 800px;">
+                <div class="form-group">
+                    <label>Google Sheet ID:</label>
+                    <input type="text" id="sheetId" placeholder="e.g., 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms">
+                </div>
+                <div class="form-group">
+                    <label>Web App URL:</label>
+                    <input type="text" id="webAppUrl" placeholder="e.g., https://script.google.com/macros/s/.../exec">
+                </div>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="connectToSheets()">Connect to Google Sheets</button>
+                <button class="btn btn-secondary" onclick="disconnectSheets()" style="margin-left: 10px;">Disconnect & Use Local</button>
+                <button class="btn btn-secondary" onclick="toggleSettings()" style="margin-left: 10px;">Close</button>
+            </div>
+        </div>
+        
+        <!-- Apps Script Code Modal -->
+        <div class="modal" id="appsScriptModal">
+            <div class="modal-content" style="max-width: 900px; max-height: 90vh;">
+                <div class="modal-header">
+                    <h2>📄 Google Apps Script Code</h2>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                    <p><strong>Instructions:</strong> Copy all the code below and paste it into your Google Apps Script editor.</p>
+                    <p style="margin-top: 5px; font-size: 0.9em; color: #6c757d;">In your Google Sheet: Extensions → Apps Script → Delete existing code → Paste this code → Save → Deploy</p>
+                </div>
+                <div style="position: relative;">
+                    <button onclick="copyAppsScriptCode()" style="position: absolute; top: 10px; right: 10px; padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; z-index: 10;">📋 Copy Code</button>
+                    <pre id="appsScriptCode" style="background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 8px; overflow: auto; max-height: 500px; font-size: 0.85em; line-height: 1.4;"></pre>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeAppsScriptModal()">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="alerts-banner" id="alertsBanner">
+            <h3>⚠️ Low Stock Alerts</h3>
+            <div id="alertsList"></div>
+        </div>
+
+        <div class="alerts-banner" id="expirationBanner" style="background: #ffc107; color: #000;">
+            <h3>📅 Expiration Alerts</h3>
+            <div id="expirationList"></div>
+        </div>
+
+        <div class="export-buttons">
+            <button class="btn btn-export" onclick="exportToExcel()">📊 Export to Excel</button>
+            <button class="btn btn-export" onclick="exportToGoogleSheets()">📑 Export to Google Sheets</button>
+            <button class="btn btn-secondary" onclick="generateReport()">📄 Generate Report</button>
+            <button class="btn btn-primary" onclick="openBulkReceive()">📦 Bulk Receive</button>
+            <button class="btn btn-primary" onclick="openPhysicalCount()">🔢 Physical Count</button>
+            <button class="btn btn-secondary" onclick="toggleSKUSummary()">📋 SKU Summary</button>
+        </div>
+
+        <div id="skuSummarySection" style="display: none; padding: 30px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="color: #667eea; margin: 0;">📋 SKU Summary - Total Units by SKU</h3>
+                <div>
+                    <button class="btn btn-export" onclick="exportSKUSummary()" style="padding: 8px 15px; font-size: 0.9em;">Export Summary</button>
+                    <button class="btn btn-secondary" onclick="toggleSKUSummary()" style="padding: 8px 15px; font-size: 0.9em;">Close</button>
+                </div>
+            </div>
+            <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div style="margin-bottom: 15px;">
+                    <input type="text" id="skuSummarySearch" placeholder="Search by SKU or Description..." style="width: 100%; padding: 10px; border: 2px solid #dee2e6; border-radius: 8px;" onkeyup="filterSKUSummary()">
+                </div>
+                <div id="skuSummaryContent">
+                    <!-- SKU summary will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h4>Total Items</h4>
+                <div class="stat-value" id="totalItems">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Low Stock Items</h4>
+                <div class="stat-value" id="lowStockItems">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Total Cases</h4>
+                <div class="stat-value" id="totalCases">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Total Units</h4>
+                <div class="stat-value" id="totalUnits">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Pulled Today</h4>
+                <div class="stat-value" id="pulledToday">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Received Today</h4>
+                <div class="stat-value" id="receivedToday">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="controls-row">
+                <div class="form-group">
+                    <label>SKU *</label>
+                    <input type="text" id="inputSKU" placeholder="e.g., RM-001">
+                </div>
+                <div class="form-group" style="flex: 2;">
+                    <label>Item Description *</label>
+                    <input type="text" id="inputDescription" placeholder="e.g., Stainless Steel Screws">
+                </div>
+                <div class="form-group">
+                    <label>Units per Case *</label>
+                    <input type="number" id="inputCaseQty" placeholder="Units per case" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Quantity (Cases) *</label>
+                    <input type="number" id="inputCases" placeholder="Number of cases" min="0" onchange="calculateTotalUnits()">
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="inputPartialToggle" style="width: auto; margin-right: 5px;" onchange="togglePartialUnits()">Add Partial Units</label>
+                    <input type="number" id="inputPartialUnits" placeholder="Extra units" min="0" style="display: none;" onchange="calculateTotalUnits()">
+                </div>
+                <div class="form-group">
+                    <label>Total Units</label>
+                    <input type="number" id="inputQuantity" placeholder="Calculated" readonly style="background: #e9ecef; font-weight: bold;">
+                </div>
+            </div>
+            <div class="controls-row" style="margin-top: 15px;">
+                <div class="form-group">
+                    <label>Vendor *</label>
+                    <input type="text" id="inputVendor" placeholder="Vendor name">
+                </div>
+                <div class="form-group">
+                    <label>Lot Code</label>
+                    <input type="text" id="inputLotCode" placeholder="e.g., LOT-2024-001">
+                </div>
+                <div class="form-group">
+                    <label>Expiration Date</label>
+                    <input type="date" id="inputExpDate">
+                </div>
+                <div class="form-group">
+                    <label>Min Stock Alert</label>
+                    <input type="number" id="inputMinStock" placeholder="Alert threshold" min="0">
+                </div>
+                <button class="btn btn-primary" onclick="addItem()">Add Item</button>
+            </div>
+        </div>
+
+        <div class="search-filter">
+            <div class="form-group" style="flex: 2;">
+                <label>Search</label>
+                <input type="text" id="searchInput" placeholder="Search by SKU or Vendor..." onkeyup="filterTable()">
+            </div>
+            <div class="form-group">
+                <label>Filter by Status</label>
+                <select id="statusFilter" onchange="filterTable()">
+                    <option value="all">All Items</option>
+                    <option value="low">Low Stock Only</option>
+                    <option value="normal">Normal Stock</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sort by</label>
+                <select id="sortBy" onchange="sortTable()">
+                    <option value="sku">SKU</option>
+                    <option value="quantity">Quantity</option>
+                    <option value="vendor">Vendor</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Description</th>
+                        <th>Lot Code</th>
+                        <th>Exp. Date</th>
+                        <th>Units/Case</th>
+                        <th>Units</th>
+                        <th>Cases</th>
+                        <th>Vendor</th>
+                        <th>Min Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryBody">
+                    <tr>
+                        <td colspan="11">
+                            <div class="empty-state">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                                <h3>No inventory items yet</h3>
+                                <p>Add your first raw material item above to get started</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Item</h2>
+            </div>
+            <div class="form-group">
+                <label>SKU *</label>
+                <input type="text" id="editSKU">
+            </div>
+            <div class="form-group">
+                <label>Item Description *</label>
+                <input type="text" id="editDescription">
+            </div>
+            <div class="form-group">
+                <label>Units per Case *</label>
+                <input type="number" id="editCaseQty" min="1" onchange="calculateEditTotalUnits()">
+            </div>
+            <div class="form-group">
+                <label>Quantity (Cases) *</label>
+                <input type="number" id="editCases" min="0" onchange="calculateEditTotalUnits()">
+            </div>
+            <div class="form-group">
+                <label><input type="checkbox" id="editPartialToggle" style="width: auto; margin-right: 5px;" onchange="toggleEditPartialUnits()">Add Partial Units</label>
+                <input type="number" id="editPartialUnits" placeholder="Extra units" min="0" style="display: none;" onchange="calculateEditTotalUnits()">
+            </div>
+            <div class="form-group">
+                <label>Total Units</label>
+                <input type="number" id="editQuantity" readonly style="background: #e9ecef; font-weight: bold;">
+            </div>
+            <div class="form-group">
+                <label>Vendor *</label>
+                <input type="text" id="editVendor">
+            </div>
+            <div class="form-group">
+                <label>Lot Code</label>
+                <input type="text" id="editLotCode">
+            </div>
+            <div class="form-group">
+                <label>Expiration Date</label>
+                <input type="date" id="editExpDate">
+            </div>
+            <div class="form-group">
+                <label>Min Stock Alert</label>
+                <input type="number" id="editMinStock" min="0">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="bulkReceiveModal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2>📦 Bulk Receive</h2>
+            </div>
+            <div class="instructions">
+                <h4>Instructions:</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Select items to receive from the list below</li>
+                    <li>Enter cases and/or partial units for each item</li>
+                    <li>Optionally add lot codes, expiration dates, and notes</li>
+                    <li>Click "Process All Receipts" to receive all items at once</li>
+                </ul>
+            </div>
+            <div class="section-header">
+                <div>
+                    <label><input type="checkbox" id="selectAllReceive" onchange="toggleSelectAllReceive()"> Select All Items</label>
+                </div>
+                <div>
+                    <input type="text" id="bulkReceiveSearch" placeholder="Search items..." style="padding: 8px; border: 2px solid #dee2e6; border-radius: 5px; width: 300px;" onkeyup="filterBulkReceive()">
+                </div>
+            </div>
+            <div id="bulkReceiveContent" style="max-height: 500px; overflow-y: auto;">
+                <!-- Bulk receive items will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBulkReceive()">Cancel</button>
+                <button class="btn btn-primary" onclick="processBulkReceive()">Process All Receipts</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="physicalCountModal">
+        <div class="modal-content" style="max-width: 1200px;">
+            <div class="modal-header">
+                <h2>🔢 Physical Inventory Count</h2>
+            </div>
+            <div class="instructions">
+                <h4>Instructions:</h4>
+                <ul style="margin-left: 20px;">
+                    <li>Enter the actual counted quantity for each item</li>
+                    <li>System calculates variance automatically (Counted - System)</li>
+                    <li>Add notes to explain variances</li>
+                    <li>Click "Apply Adjustments" to update inventory to match physical count</li>
+                    <li><strong>Note:</strong> This will create adjustment records in each item's history</li>
+                </ul>
+            </div>
+            <div class="section-header">
+                <div>
+                    <strong>Total Items: <span id="countTotalItems">0</span></strong> | 
+                    <strong>Counted: <span id="countedItems">0</span></strong>
+                </div>
+                <div>
+                    <input type="text" id="physicalCountSearch" placeholder="Search items..." style="padding: 8px; border: 2px solid #dee2e6; border-radius: 5px; width: 300px;" onkeyup="filterPhysicalCount()">
+                </div>
+            </div>
+            <div id="physicalCountContent" style="max-height: 500px; overflow-y: auto;">
+                <!-- Physical count items will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePhysicalCount()">Cancel</button>
+                <button class="btn btn-export" onclick="exportCountSheet()">📄 Export Count Sheet</button>
+                <button class="btn btn-primary" onclick="applyPhysicalCount()">Apply Adjustments</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="receiveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Receive Inventory</h2>
+            </div>
+            <div id="receiveItemInfo" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <!-- Item info will be inserted here -->
+            </div>
+            <div class="controls-row" style="margin-bottom: 15px;">
+                <div class="form-group">
+                    <label>Cases Received</label>
+                    <input type="number" id="receiveCases" placeholder="Number of cases" min="0" value="0" onchange="calculateReceiveTotal()">
+                </div>
+                <div class="form-group">
+                    <label>Partial Units</label>
+                    <input type="number" id="receivePartial" placeholder="Loose units" min="0" value="0" onchange="calculateReceiveTotal()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Total Units to Receive</label>
+                <input type="number" id="receiveTotal" placeholder="Calculated automatically" readonly style="background: #e9ecef; font-weight: bold; font-size: 1.1em;">
+            </div>
+            <div class="form-group">
+                <label>Lot Code</label>
+                <input type="text" id="receiveLotCode" placeholder="e.g., LOT-2024-001">
+            </div>
+            <div class="form-group">
+                <label>Expiration Date</label>
+                <input type="date" id="receiveExpDate">
+            </div>
+            <div class="form-group">
+                <label>Received By</label>
+                <input type="text" id="receivedBy" placeholder="Your name (optional)">
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <input type="text" id="receiveNotes" placeholder="e.g., PO #1234, Vendor delivery">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeReceiveModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmReceive()">Confirm Receipt</button>
+                <button class="btn btn-secondary" onclick="viewReceiveHistory()">View History</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="receiveHistoryModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>Receiving History</h2>
+            </div>
+            <div id="receiveHistoryContent" style="max-height: 500px; overflow-y: auto;">
+                <!-- History will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-export" onclick="exportReceiveHistory()">📊 Export History</button>
+                <button class="btn btn-secondary" onclick="closeReceiveHistoryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="pullModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pull from Inventory</h2>
+            </div>
+            <div id="pullItemInfo" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <!-- Item info will be inserted here -->
+            </div>
+            <div class="form-group">
+                <label>Pull Method *</label>
+                <select id="pullMethod" onchange="togglePullMethod()" style="width: 100%; padding: 10px; border: 2px solid #dee2e6; border-radius: 8px;">
+                    <option value="cases">By Cases</option>
+                    <option value="units">By Units</option>
+                    <option value="both">Cases + Partial Units</option>
+                </select>
+            </div>
+            <div id="pullByCasesSection">
+                <div class="form-group">
+                    <label>Cases to Pull *</label>
+                    <input type="number" id="pullCases" placeholder="Number of cases" min="0" value="0" onchange="calculatePullTotal()">
+                </div>
+            </div>
+            <div id="pullByUnitsSection" style="display: none;">
+                <div class="form-group">
+                    <label>Units to Pull *</label>
+                    <input type="number" id="pullUnits" placeholder="Number of units" min="0" value="0" onchange="calculatePullTotal()">
+                </div>
+            </div>
+            <div id="pullPartialSection" style="display: none;">
+                <div class="form-group">
+                    <label>Partial Units to Pull</label>
+                    <input type="number" id="pullPartialUnits" placeholder="Extra units" min="0" value="0" onchange="calculatePullTotal()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Total Units to Pull</label>
+                <input type="number" id="pullQuantity" placeholder="Calculated automatically" readonly style="background: #e9ecef; font-weight: bold; font-size: 1.1em;">
+            </div>
+            <div class="form-group">
+                <label>Pulled By</label>
+                <input type="text" id="pulledBy" placeholder="Your name (optional)">
+            </div>
+            <div class="form-group">
+                <label>Reason/Notes</label>
+                <input type="text" id="pullReason" placeholder="e.g., Production order #1234">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePullModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmPull()">Confirm Pull</button>
+                <button class="btn btn-secondary" onclick="viewPullHistory()">View History</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="pullHistoryModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>Pull History</h2>
+            </div>
+            <div id="pullHistoryContent" style="max-height: 500px; overflow-y: auto;">
+                <!-- History will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-export" onclick="exportPullHistory()">📊 Export History</button>
+                <button class="btn btn-secondary" onclick="closePullHistoryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="barcodeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Item Barcode</h2>
+            </div>
+            <div class="barcode-section" id="barcodeContent">
+                <!-- Barcode will be generated here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBarcodeModal()">Close</button>
+                <button class="btn btn-print" onclick="printBarcode()">🖨️ Print Barcode</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include JsBarcode library for barcode generation -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <!-- Include SheetJS for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        let inventory = [];
+        let editingIndex = -1;
+        let pullingIndex = -1;
+        let receivingIndex = -1;
+
+        // Google Sheets configuration
+        let sheetsConfig = {
+            sheetId: '',
+            webAppUrl: '',
+            connected: false
+        };
+
+        // Load from localStorage or Google Sheets on page load
+        window.onload = function() {
+            loadSheetsConfig();
+            if (sheetsConfig.connected) {
+                loadFromSheets();
+            } else {
+                loadInventory();
+            }
+            updateTable();
+            updateStats();
+        };
+
+        function loadSheetsConfig() {
+            const saved = localStorage.getItem('sheetsConfig');
+            if (saved) {
+                sheetsConfig = JSON.parse(saved);
+                document.getElementById('sheetId').value = sheetsConfig.sheetId || '';
+                document.getElementById('webAppUrl').value = sheetsConfig.webAppUrl || '';
+                if (sheetsConfig.connected) {
+                    updateConnectionStatus('✅ Connected to Google Sheets', 'connected');
+                }
+            }
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            
+            // Show warning if running from local file
+            const localWarning = document.getElementById('localFileWarning');
+            if (window.location.protocol === 'file:') {
+                localWarning.style.display = 'block';
+            } else {
+                localWarning.style.display = 'none';
+            }
+        }
+        
+        function testAppsScriptUrl() {
+            const webAppUrl = document.getElementById('webAppUrl').value.trim();
+            if (!webAppUrl) {
+                alert('Please enter your Web App URL first');
+                return;
+            }
+            window.open(webAppUrl, '_blank');
+            alert('A new tab should open showing a JSON response like:\n\n{"status":"success","message":"Suvie Inventory API is running",...}\n\nIf you see an error or authorization page, your deployment needs to be fixed.');
+        }
+
+        // Apps Script code for Google Sheets integration
+        const APPS_SCRIPT_CODE = `/**
+ * ========================================================
+ * SUVIE WAREHOUSE INVENTORY - GOOGLE APPS SCRIPT
+ * ========================================================
+ * 
+ * SETUP INSTRUCTIONS:
+ * 
+ * 1. Create a new Google Sheet
+ *    - Go to https://sheets.google.com and create a new spreadsheet
+ *    - Name it something like "Suvie Inventory Database"
+ *    - Copy the Sheet ID from the URL (the long string between /d/ and /edit)
+ * 
+ * 2. Open Apps Script Editor
+ *    - In your Google Sheet, go to Extensions > Apps Script
+ *    - Delete any existing code in Code.gs
+ *    - Paste this entire script into Code.gs
+ *    - Click the Save icon (or Ctrl+S)
+ * 
+ * 3. Deploy as Web App
+ *    - Click "Deploy" > "New deployment"
+ *    - Click the gear icon next to "Select type" and choose "Web app"
+ *    - Set "Execute as": "Me"
+ *    - Set "Who has access": "Anyone"
+ *    - Click "Deploy"
+ *    - Click "Authorize access" and allow the permissions
+ *    - Copy the Web App URL (ends with /exec)
+ * 
+ * ========================================================
+ */
+
+// Sheet name for inventory data
+const INVENTORY_SHEET_NAME = 'Inventory';
+const LOG_SHEET_NAME = 'ActivityLog';
+
+/**
+ * Handle GET requests - handles both connection testing and API calls
+ */
+function doGet(e) {
+  try {
+    // Check if there's a payload parameter (API call)
+    if (e && e.parameter && e.parameter.payload) {
+      const payload = JSON.parse(e.parameter.payload);
+      return handleRequest(payload);
+    }
+    
+    // Default response for connection testing
+    return ContentService
+      .createTextOutput(JSON.stringify({ 
+        status: 'success', 
+        message: 'Suvie Inventory API is running',
+        timestamp: new Date().toISOString()
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ 
+        status: 'error', 
+        message: error.toString() 
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+/**
+ * Handle POST requests - main API endpoint
+ */
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    return handleRequest(payload);
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ 
+        status: 'error', 
+        message: error.toString() 
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+/**
+ * Process API requests
+ */
+function handleRequest(payload) {
+  const action = payload.action;
+  let result;
+  
+  switch(action) {
+    case 'getInventory':
+      result = getInventory();
+      break;
+    case 'saveInventory':
+      result = saveInventory(payload.inventory);
+      break;
+    case 'addItem':
+      result = addItem(payload.item);
+      break;
+    case 'updateItem':
+      result = updateItem(payload.index, payload.item);
+      break;
+    case 'deleteItem':
+      result = deleteItem(payload.index);
+      break;
+    case 'logActivity':
+      result = logActivity(payload.activity);
+      break;
+    default:
+      result = { status: 'error', message: 'Unknown action: ' + action };
+  }
+  
+  return ContentService
+    .createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Get or create the inventory sheet
+ */
+function getInventorySheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(INVENTORY_SHEET_NAME);
+  
+  if (!sheet) {
+    sheet = ss.insertSheet(INVENTORY_SHEET_NAME);
+    sheet.getRange(1, 1).setValue('INVENTORY_DATA');
+    sheet.getRange(1, 2).setValue('[]');
+    sheet.getRange(1, 3).setValue(new Date().toISOString());
+  }
+  
+  return sheet;
+}
+
+/**
+ * Get or create the activity log sheet
+ */
+function getLogSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(LOG_SHEET_NAME);
+  
+  if (!sheet) {
+    sheet = ss.insertSheet(LOG_SHEET_NAME);
+    sheet.getRange(1, 1, 1, 6).setValues([['Timestamp', 'Action', 'User', 'SKU', 'Details', 'Quantity Change']]);
+    sheet.getRange(1, 1, 1, 6).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  
+  return sheet;
+}
+
+/**
+ * Get all inventory data
+ */
+function getInventory() {
+  try {
+    const sheet = getInventorySheet();
+    const dataCell = sheet.getRange(1, 2).getValue();
+    
+    let inventory = [];
+    if (dataCell && dataCell !== '') {
+      inventory = JSON.parse(dataCell);
+    }
+    
+    return { 
+      status: 'success', 
+      data: inventory,
+      lastUpdated: sheet.getRange(1, 3).getValue() || new Date().toISOString()
+    };
+  } catch (error) {
+    return { status: 'error', message: error.toString() };
+  }
+}
+
+/**
+ * Save entire inventory (replaces all data)
+ */
+function saveInventory(inventory) {
+  try {
+    const sheet = getInventorySheet();
+    const jsonData = JSON.stringify(inventory);
+    const timestamp = new Date().toISOString();
+    
+    sheet.getRange(1, 2).setValue(jsonData);
+    sheet.getRange(1, 3).setValue(timestamp);
+    
+    return { 
+      status: 'success', 
+      message: 'Inventory saved successfully',
+      itemCount: inventory.length,
+      timestamp: timestamp
+    };
+  } catch (error) {
+    return { status: 'error', message: error.toString() };
+  }
+}
+
+/**
+ * Add a single item to inventory
+ */
+function addItem(item) {
+  try {
+    const result = getInventory();
+    if (result.status !== 'success') {
+      return result;
+    }
+    
+    const inventory = result.data;
+    
+    if (inventory.some(i => i.sku.toLowerCase() === item.sku.toLowerCase())) {
+      return { status: 'error', message: 'SKU already exists' };
+    }
+    
+    inventory.push(item);
+    return saveInventory(inventory);
+  } catch (error) {
+    return { status: 'error', message: error.toString() };
+  }
+}
+
+/**
+ * Update an item at specific index
+ */
+function updateItem(index, item) {
+  try {
+    const result = getInventory();
+    if (result.status !== 'success') {
+      return result;
+    }
+    
+    const inventory = result.data;
+    
+    if (index < 0 || index >= inventory.length) {
+      return { status: 'error', message: 'Invalid index' };
+    }
+    
+    inventory[index] = item;
+    return saveInventory(inventory);
+  } catch (error) {
+    return { status: 'error', message: error.toString() };
+  }
+}
+
+/**
+ * Delete an item at specific index
+ */
+function deleteItem(index) {
+  try {
+    const result = getInventory();
+    if (result.status !== 'success') {
+      return result;
+    }
+    
+    const inventory = result.data;
+    
+    if (index < 0 || index >= inventory.length) {
+      return { status: 'error', message: 'Invalid index' };
+    }
+    
+    inventory.splice(index, 1);
+    return saveInventory(inventory);
+  } catch (error) {
+    return { status: 'error', message: error.toString() };
+  }
+}
+
+/**
+ * Log an activity to the activity log sheet
+ */
+function logActivity(activity) {
+  try {
+    const sheet = getLogSheet();
+    const lastRow = sheet.getLastRow();
+    
+    sheet.getRange(lastRow + 1, 1, 1, 6).setValues([[
+      activity.timestamp || new Date().toISOString(),
+      activity.action || '',
+      activity.user || 'Unknown',
+      activity.sku || '',
+      activity.details || '',
+      activity.quantityChange || 0
+    ]]);
+    
+    return { status: 'success', message: 'Activity logged' };
+  } catch (error) {
+    return { status: 'error', message: error.toString() };
+  }
+}
+
+/**
+ * Utility: Backup inventory data (run manually if needed)
+ */
+function backupInventory() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const result = getInventory();
+  
+  if (result.status === 'success') {
+    const backupSheetName = 'Backup_' + Utilities.formatDate(new Date(), 'America/New_York', 'yyyy-MM-dd_HH-mm');
+    const backupSheet = ss.insertSheet(backupSheetName);
+    backupSheet.getRange(1, 1).setValue(JSON.stringify(result.data, null, 2));
+    return { status: 'success', message: 'Backup created: ' + backupSheetName };
+  }
+  return result;
+}
+
+/**
+ * Test function - run this to verify the script is working
+ */
+function testScript() {
+  Logger.log('Testing Suvie Inventory Script...');
+  const getResult = getInventory();
+  Logger.log('getInventory result: ' + JSON.stringify(getResult));
+  Logger.log('Total items: ' + getResult.data.length);
+  Logger.log('Test complete!');
+}`;
+
+        function showAppsScriptCode() {
+            document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_CODE;
+            document.getElementById('appsScriptModal').classList.add('active');
+        }
+
+        function closeAppsScriptModal() {
+            document.getElementById('appsScriptModal').classList.remove('active');
+        }
+
+        function copyAppsScriptCode() {
+            navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(() => {
+                alert('Apps Script code copied to clipboard!');
+            }).catch(err => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = APPS_SCRIPT_CODE;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('Apps Script code copied to clipboard!');
+            });
+        }
+
+        async function connectToSheets() {
+            const sheetId = document.getElementById('sheetId').value.trim();
+            const webAppUrl = document.getElementById('webAppUrl').value.trim();
+
+            if (!sheetId || !webAppUrl) {
+                alert('Please enter both Sheet ID and Web App URL');
+                return;
+            }
+
+            // Validate URL format
+            if (!webAppUrl.includes('script.google.com') || !webAppUrl.endsWith('/exec')) {
+                alert('Invalid Web App URL. It should look like:\nhttps://script.google.com/macros/s/XXXXX/exec');
+                return;
+            }
+
+            // Check if running from local file
+            if (window.location.protocol === 'file:') {
+                alert('⚠️ Local File Detected\n\nTo use Google Sheets integration, you need to host this file on a web server.\n\nOptions:\n1. Use a local server (e.g., Python: python -m http.server 8000)\n2. Host on your company network\n3. Use a service like GitHub Pages\n\nFor now, the system will use local browser storage.');
+                return;
+            }
+
+            updateConnectionStatus('🔄 Connecting...', '');
+
+            try {
+                // Test connection using fetch with redirect follow (required for Google Apps Script)
+                const testResponse = await fetch(webAppUrl, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                // Check if we got a response
+                if (!testResponse.ok) {
+                    throw new Error('HTTP error: ' + testResponse.status);
+                }
+                
+                const testData = await testResponse.json();
+
+                if (testData.status === 'success') {
+                    sheetsConfig = { sheetId, webAppUrl, connected: true };
+                    localStorage.setItem('sheetsConfig', JSON.stringify(sheetsConfig));
+                    
+                    updateConnectionStatus('✅ Connected to Google Sheets - Multi-user enabled', 'connected');
+                    
+                    // Load data from sheets
+                    await loadFromSheets();
+                    updateTable();
+                    updateStats();
+                    toggleSettings();
+                    
+                    alert('Successfully connected to Google Sheets! All changes will now sync across your team.');
+                } else {
+                    throw new Error(testData.message || 'Connection test failed');
+                }
+            } catch (error) {
+                console.error('Connection error:', error);
+                updateConnectionStatus('❌ Connection Failed - Using Local Storage', 'error');
+                
+                // Provide more specific guidance based on error type
+                let errorMsg = 'Connection failed.\n\n';
+                if (error.message.includes('NetworkError') || error.message.includes('Failed to fetch') || error.message.includes('CORS')) {
+                    errorMsg += 'This appears to be a CORS/permissions issue.\n\n';
+                    errorMsg += 'QUICK FIX - Redeploy your Apps Script:\n';
+                    errorMsg += '1. Open your Google Sheet\n';
+                    errorMsg += '2. Go to Extensions → Apps Script\n';
+                    errorMsg += '3. Click Deploy → New deployment\n';
+                    errorMsg += '4. Type: Web app\n';
+                    errorMsg += '5. Execute as: Me\n';
+                    errorMsg += '6. Who has access: Anyone\n';
+                    errorMsg += '7. Click Deploy → Authorize\n';
+                    errorMsg += '8. Copy the NEW Web App URL\n\n';
+                    errorMsg += 'Make sure to use the NEW URL!';
+                } else {
+                    errorMsg += 'Error: ' + error.message;
+                }
+                alert(errorMsg);
+            }
+        }
+
+        function disconnectSheets() {
+            if (confirm('Disconnect from Google Sheets?\n\nYou will switch back to local storage mode. Your local data will not be affected.')) {
+                sheetsConfig = { sheetId: '', webAppUrl: '', connected: false };
+                localStorage.setItem('sheetsConfig', JSON.stringify(sheetsConfig));
+                updateConnectionStatus('⚠️ Not Connected - Using Local Storage', '');
+                toggleSettings();
+                alert('Disconnected from Google Sheets. Now using local storage.');
+            }
+        }
+
+        function updateConnectionStatus(text, className) {
+            const statusDiv = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = text;
+            statusDiv.className = 'connection-status ' + className;
+        }
+
+        async function callSheetsAPI(action, data = {}) {
+            if (!sheetsConfig.connected) {
+                throw new Error('Not connected to Google Sheets');
+            }
+
+            const payload = { action, ...data };
+            
+            try {
+                // Use URL parameters for the request to avoid CORS issues
+                const url = new URL(sheetsConfig.webAppUrl);
+                url.searchParams.append('payload', JSON.stringify(payload));
+                
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('API call failed:', error);
+                throw error;
+            }
+        }
+
+        async function loadFromSheets() {
+            try {
+                const result = await callSheetsAPI('getInventory');
+                if (result.status === 'success') {
+                    inventory = result.data || [];
+                    // Ensure all items have required fields
+                    inventory.forEach(item => {
+                        if (!item.pullHistory) item.pullHistory = [];
+                        if (!item.receiveHistory) item.receiveHistory = [];
+                        if (!item.adjustmentHistory) item.adjustmentHistory = [];
+                    });
+                    return true;
+                } else {
+                    throw new Error('Failed to load from sheets');
+                }
+            } catch (error) {
+                console.error('Load from sheets error:', error);
+                updateConnectionStatus('❌ Failed to load from Sheets - Using Local Storage', 'error');
+                sheetsConfig.connected = false;
+                loadInventory(); // Fallback to local
+                return false;
+            }
+        }
+
+        async function saveToSheets() {
+            try {
+                const result = await callSheetsAPI('saveInventory', { inventory });
+                if (result.status !== 'success') {
+                    throw new Error('Failed to save to sheets');
+                }
+                return true;
+            } catch (error) {
+                console.error('Save to sheets error:', error);
+                alert('Warning: Failed to save to Google Sheets. Changes saved locally only.');
+                return false;
+            }
+        }
+
+        // Helper functions for case/partial unit calculations
+        function togglePartialUnits() {
+            const checkbox = document.getElementById('inputPartialToggle');
+            const partialInput = document.getElementById('inputPartialUnits');
+            if (checkbox.checked) {
+                partialInput.style.display = 'block';
+            } else {
+                partialInput.style.display = 'none';
+                partialInput.value = '';
+                calculateTotalUnits();
+            }
+        }
+
+        function toggleEditPartialUnits() {
+            const checkbox = document.getElementById('editPartialToggle');
+            const partialInput = document.getElementById('editPartialUnits');
+            if (checkbox.checked) {
+                partialInput.style.display = 'block';
+            } else {
+                partialInput.style.display = 'none';
+                partialInput.value = '';
+                calculateEditTotalUnits();
+            }
+        }
+
+        function calculateTotalUnits() {
+            const caseQty = parseInt(document.getElementById('inputCaseQty').value) || 0;
+            const cases = parseInt(document.getElementById('inputCases').value) || 0;
+            const partialUnits = parseInt(document.getElementById('inputPartialUnits').value) || 0;
+            const total = (cases * caseQty) + partialUnits;
+            document.getElementById('inputQuantity').value = total > 0 ? total : '';
+        }
+
+        function calculateEditTotalUnits() {
+            const caseQty = parseInt(document.getElementById('editCaseQty').value) || 0;
+            const cases = parseInt(document.getElementById('editCases').value) || 0;
+            const partialUnits = parseInt(document.getElementById('editPartialUnits').value) || 0;
+            const total = (cases * caseQty) + partialUnits;
+            document.getElementById('editQuantity').value = total;
+        }
+
+        function loadInventory() {
+            const saved = localStorage.getItem('suvieInventory');
+            if (saved) {
+                inventory = JSON.parse(saved);
+                // Ensure all items have pullHistory, receiveHistory, and adjustmentHistory arrays
+                inventory.forEach(item => {
+                    if (!item.pullHistory) {
+                        item.pullHistory = [];
+                    }
+                    if (!item.receiveHistory) {
+                        item.receiveHistory = [];
+                    }
+                    if (!item.adjustmentHistory) {
+                        item.adjustmentHistory = [];
+                    }
+                });
+            }
+        }
+
+        async function saveInventory() {
+            // Save to local storage
+            localStorage.setItem('suvieInventory', JSON.stringify(inventory));
+            
+            // If connected to sheets, save there too
+            if (sheetsConfig.connected) {
+                await saveToSheets();
+            }
+        }
+
+        function addItem() {
+            const sku = document.getElementById('inputSKU').value.trim();
+            const description = document.getElementById('inputDescription').value.trim();
+            const caseQty = parseInt(document.getElementById('inputCaseQty').value);
+            const cases = parseInt(document.getElementById('inputCases').value) || 0;
+            const partialUnits = parseInt(document.getElementById('inputPartialUnits').value) || 0;
+            const quantity = (cases * caseQty) + partialUnits;
+            const vendor = document.getElementById('inputVendor').value.trim();
+            const lotCode = document.getElementById('inputLotCode').value.trim();
+            const expDate = document.getElementById('inputExpDate').value;
+            const minStock = parseInt(document.getElementById('inputMinStock').value) || 0;
+
+            if (!sku || !description || !caseQty || quantity < 0 || !vendor) {
+                alert('Please fill in all required fields (marked with *). Enter cases and/or partial units.');
+                return;
+            }
+            
+            if (quantity === 0) {
+                alert('Please enter at least 1 case or some partial units.');
+                return;
+            }
+
+            // Check for duplicate SKU
+            if (inventory.some(item => item.sku.toLowerCase() === sku.toLowerCase())) {
+                alert('An item with this SKU already exists!');
+                return;
+            }
+
+            inventory.push({
+                sku: sku,
+                description: description,
+                caseQty: caseQty,
+                quantity: quantity,
+                vendor: vendor,
+                lotCode: lotCode,
+                expDate: expDate,
+                minStock: minStock,
+                pullHistory: [],
+                receiveHistory: [],
+                adjustmentHistory: []
+            });
+
+            saveInventory();
+            updateTable();
+            updateStats();
+            clearInputs();
+        }
+
+        function clearInputs() {
+            document.getElementById('inputSKU').value = '';
+            document.getElementById('inputDescription').value = '';
+            document.getElementById('inputCaseQty').value = '';
+            document.getElementById('inputCases').value = '';
+            document.getElementById('inputPartialUnits').value = '';
+            document.getElementById('inputPartialUnits').style.display = 'none';
+            document.getElementById('inputPartialToggle').checked = false;
+            document.getElementById('inputQuantity').value = '';
+            document.getElementById('inputVendor').value = '';
+            document.getElementById('inputLotCode').value = '';
+            document.getElementById('inputExpDate').value = '';
+            document.getElementById('inputMinStock').value = '';
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('inventoryBody');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filteredInventory = inventory.filter(item => {
+                const matchesSearch = item.sku.toLowerCase().includes(searchTerm) || 
+                                     item.description.toLowerCase().includes(searchTerm) ||
+                                     item.vendor.toLowerCase().includes(searchTerm) ||
+                                     (item.lotCode && item.lotCode.toLowerCase().includes(searchTerm));
+                
+                if (statusFilter === 'low') {
+                    return matchesSearch && item.quantity <= item.minStock;
+                } else if (statusFilter === 'normal') {
+                    return matchesSearch && item.quantity > item.minStock;
+                }
+                return matchesSearch;
+            });
+
+            if (filteredInventory.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11">
+                            <div class="empty-state">
+                                <h3>No items found</h3>
+                                <p>Try adjusting your search or filters</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredInventory.map((item, index) => {
+                const actualIndex = inventory.indexOf(item);
+                const cases = Math.floor(item.quantity / item.caseQty);
+                const isLowStock = item.quantity <= item.minStock;
+                
+                // Check expiration status
+                let expStatus = '';
+                let expBadge = '';
+                if (item.expDate) {
+                    const expDate = new Date(item.expDate);
+                    const today = new Date();
+                    const daysUntilExp = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+                    
+                    if (daysUntilExp < 0) {
+                        expStatus = 'Expired';
+                        expBadge = '<span class="status-badge expired-badge">Expired</span>';
+                    } else if (daysUntilExp <= 30) {
+                        expStatus = `${daysUntilExp}d`;
+                        expBadge = '<span class="status-badge expiring-badge">Expiring Soon</span>';
+                    }
+                }
+                
+                const stockStatusClass = isLowStock ? 'status-low' : 'status-normal';
+                const stockStatusText = isLowStock ? 'Low Stock' : 'Normal';
+                const formattedExpDate = item.expDate ? new Date(item.expDate).toLocaleDateString() : '-';
+
+                return `
+                    <tr>
+                        <td><strong>${item.sku}</strong></td>
+                        <td>${item.description}</td>
+                        <td>${item.lotCode || '-'}</td>
+                        <td>${formattedExpDate} ${expBadge}</td>
+                        <td>${item.caseQty}</td>
+                        <td>${item.quantity.toLocaleString()}</td>
+                        <td>${cases.toLocaleString()}</td>
+                        <td>${item.vendor}</td>
+                        <td>${item.minStock.toLocaleString()}</td>
+                        <td><span class="status-badge ${stockStatusClass}">${stockStatusText}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-small" style="background: #20c997; color: white;" onclick="pullItem(${actualIndex})">Pull</button>
+                                <button class="btn-small" style="background: #4dabf7; color: white;" onclick="receiveItem(${actualIndex})">Receive</button>
+                                <button class="btn-small btn-edit" onclick="editItem(${actualIndex})">Edit</button>
+                                <button class="btn-small btn-print" onclick="showBarcode(${actualIndex})">Barcode</button>
+                                <button class="btn-small btn-delete" onclick="deleteItem(${actualIndex})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateAlerts();
+            updateExpirationAlerts();
+        }
+
+        function updateStats() {
+            const totalItems = inventory.length;
+            const lowStockItems = inventory.filter(item => item.quantity <= item.minStock).length;
+            const totalCases = inventory.reduce((sum, item) => sum + Math.floor(item.quantity / item.caseQty), 0);
+            const totalUnits = inventory.reduce((sum, item) => sum + item.quantity, 0);
+            
+            // Calculate items pulled today
+            const today = new Date().toDateString();
+            const pulledToday = inventory.reduce((count, item) => {
+                if (!item.pullHistory) return count;
+                const todayPulls = item.pullHistory.filter(pull => 
+                    new Date(pull.timestamp).toDateString() === today
+                ).length;
+                return count + todayPulls;
+            }, 0);
+
+            // Calculate items received today
+            const receivedToday = inventory.reduce((count, item) => {
+                if (!item.receiveHistory) return count;
+                const todayReceives = item.receiveHistory.filter(receive => 
+                    new Date(receive.timestamp).toDateString() === today
+                ).length;
+                return count + todayReceives;
+            }, 0);
+
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('lowStockItems').textContent = lowStockItems;
+            document.getElementById('totalCases').textContent = totalCases.toLocaleString();
+            document.getElementById('totalUnits').textContent = totalUnits.toLocaleString();
+            document.getElementById('pulledToday').textContent = pulledToday;
+            document.getElementById('receivedToday').textContent = receivedToday;
+        }
+
+        function updateAlerts() {
+            const lowStockItems = inventory.filter(item => item.quantity <= item.minStock);
+            const banner = document.getElementById('alertsBanner');
+            const alertsList = document.getElementById('alertsList');
+
+            if (lowStockItems.length > 0) {
+                banner.classList.add('active');
+                alertsList.innerHTML = lowStockItems.map(item => 
+                    `<div class="alert-item"><strong>${item.sku}</strong> - ${item.description} - ${item.quantity} units remaining (Min: ${item.minStock})</div>`
+                ).join('');
+            } else {
+                banner.classList.remove('active');
+            }
+        }
+
+        function updateExpirationAlerts() {
+            const today = new Date();
+            const expiringItems = inventory.filter(item => {
+                if (!item.expDate) return false;
+                const expDate = new Date(item.expDate);
+                const daysUntilExp = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+                return daysUntilExp <= 30; // Alert for items expiring within 30 days or already expired
+            });
+
+            const banner = document.getElementById('expirationBanner');
+            const expirationList = document.getElementById('expirationList');
+
+            if (expiringItems.length > 0) {
+                banner.classList.add('active');
+                expirationList.innerHTML = expiringItems.map(item => {
+                    const expDate = new Date(item.expDate);
+                    const daysUntilExp = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+                    const status = daysUntilExp < 0 ? `EXPIRED ${Math.abs(daysUntilExp)} days ago` : `Expires in ${daysUntilExp} days`;
+                    return `<div class="alert-item"><strong>${item.sku}</strong> - ${item.description} - Lot: ${item.lotCode || 'N/A'} - ${status} (${expDate.toLocaleDateString()})</div>`;
+                }).join('');
+            } else {
+                banner.classList.remove('active');
+            }
+        }
+
+        function editItem(index) {
+            editingIndex = index;
+            const item = inventory[index];
+            
+            const cases = Math.floor(item.quantity / item.caseQty);
+            const partialUnits = item.quantity % item.caseQty;
+            
+            document.getElementById('editSKU').value = item.sku;
+            document.getElementById('editDescription').value = item.description;
+            document.getElementById('editCaseQty').value = item.caseQty;
+            document.getElementById('editCases').value = cases;
+            document.getElementById('editPartialUnits').value = partialUnits;
+            document.getElementById('editQuantity').value = item.quantity;
+            document.getElementById('editVendor').value = item.vendor;
+            document.getElementById('editLotCode').value = item.lotCode || '';
+            document.getElementById('editExpDate').value = item.expDate || '';
+            document.getElementById('editMinStock').value = item.minStock;
+            
+            // Show partial units field if there are partial units
+            if (partialUnits > 0) {
+                document.getElementById('editPartialToggle').checked = true;
+                document.getElementById('editPartialUnits').style.display = 'block';
+            } else {
+                document.getElementById('editPartialToggle').checked = false;
+                document.getElementById('editPartialUnits').style.display = 'none';
+            }
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingIndex = -1;
+        }
+
+        function saveEdit() {
+            if (editingIndex === -1) return;
+
+            const sku = document.getElementById('editSKU').value.trim();
+            const description = document.getElementById('editDescription').value.trim();
+            const caseQty = parseInt(document.getElementById('editCaseQty').value);
+            const cases = parseInt(document.getElementById('editCases').value) || 0;
+            const partialUnits = parseInt(document.getElementById('editPartialUnits').value) || 0;
+            const quantity = (cases * caseQty) + partialUnits;
+            const vendor = document.getElementById('editVendor').value.trim();
+            const lotCode = document.getElementById('editLotCode').value.trim();
+            const expDate = document.getElementById('editExpDate').value;
+            const minStock = parseInt(document.getElementById('editMinStock').value) || 0;
+
+            if (!sku || !description || !caseQty || quantity < 0 || !vendor) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Check for duplicate SKU (excluding current item)
+            if (inventory.some((item, idx) => idx !== editingIndex && item.sku.toLowerCase() === sku.toLowerCase())) {
+                alert('An item with this SKU already exists!');
+                return;
+            }
+
+            inventory[editingIndex] = {
+                sku: sku,
+                description: description,
+                caseQty: caseQty,
+                quantity: quantity,
+                vendor: vendor,
+                lotCode: lotCode,
+                expDate: expDate,
+                minStock: minStock,
+                pullHistory: inventory[editingIndex].pullHistory || [],
+                receiveHistory: inventory[editingIndex].receiveHistory || [],
+                adjustmentHistory: inventory[editingIndex].adjustmentHistory || []
+            };
+
+            saveInventory();
+            updateTable();
+            updateStats();
+            closeEditModal();
+        }
+
+        function deleteItem(index) {
+            if (confirm(`Are you sure you want to delete ${inventory[index].sku}?`)) {
+                inventory.splice(index, 1);
+                saveInventory();
+                updateTable();
+                updateStats();
+            }
+        }
+
+        function filterTable() {
+            updateTable();
+        }
+
+        function sortTable() {
+            const sortBy = document.getElementById('sortBy').value;
+            
+            inventory.sort((a, b) => {
+                if (sortBy === 'sku') {
+                    return a.sku.localeCompare(b.sku);
+                } else if (sortBy === 'quantity') {
+                    return b.quantity - a.quantity;
+                } else if (sortBy === 'vendor') {
+                    return a.vendor.localeCompare(b.vendor);
+                }
+                return 0;
+            });
+
+            saveInventory();
+            updateTable();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+
+        document.getElementById('barcodeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBarcodeModal();
+            }
+        });
+
+        document.getElementById('pullModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePullModal();
+            }
+        });
+
+        document.getElementById('receiveModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeReceiveModal();
+            }
+        });
+
+        document.getElementById('pullHistoryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePullHistoryModal();
+            }
+        });
+
+        document.getElementById('receiveHistoryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeReceiveHistoryModal();
+            }
+        });
+
+        document.getElementById('bulkReceiveModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBulkReceive();
+            }
+        });
+
+        document.getElementById('physicalCountModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePhysicalCount();
+            }
+        });
+
+        // Pull Item functions
+        function pullItem(index) {
+            pullingIndex = index;
+            const item = inventory[index];
+            
+            // Store caseQty for calculations
+            window.currentPullCaseQty = item.caseQty;
+            
+            const pullItemInfo = document.getElementById('pullItemInfo');
+            const currentCases = Math.floor(item.quantity / item.caseQty);
+            const currentPartial = item.quantity % item.caseQty;
+            
+            pullItemInfo.innerHTML = `
+                <h3>${item.description}</h3>
+                <p><strong>SKU:</strong> ${item.sku}</p>
+                <p><strong>Available:</strong> ${item.quantity} units (${currentCases} cases${currentPartial > 0 ? ` + ${currentPartial} units` : ''})</p>
+                <p><strong>Units per Case:</strong> ${item.caseQty}</p>
+                <p><strong>Lot Code:</strong> ${item.lotCode || 'N/A'}</p>
+                ${item.minStock ? `<p><strong>Min Stock Alert:</strong> ${item.minStock} units</p>` : ''}
+            `;
+            
+            // Reset form fields
+            document.getElementById('pullMethod').value = 'cases';
+            document.getElementById('pullCases').value = '';
+            document.getElementById('pullUnits').value = '';
+            document.getElementById('pullPartialUnits').value = '';
+            document.getElementById('pullQuantity').value = '';
+            document.getElementById('pulledBy').value = '';
+            document.getElementById('pullReason').value = '';
+            
+            // Show/hide appropriate sections
+            togglePullMethod();
+            
+            document.getElementById('pullModal').classList.add('active');
+        }
+
+        function togglePullMethod() {
+            const method = document.getElementById('pullMethod').value;
+            const casesSection = document.getElementById('pullByCasesSection');
+            const unitsSection = document.getElementById('pullByUnitsSection');
+            const partialSection = document.getElementById('pullPartialSection');
+            
+            // Reset values when switching methods
+            document.getElementById('pullCases').value = '';
+            document.getElementById('pullUnits').value = '';
+            document.getElementById('pullPartialUnits').value = '';
+            document.getElementById('pullQuantity').value = '';
+            
+            if (method === 'cases') {
+                casesSection.style.display = 'block';
+                unitsSection.style.display = 'none';
+                partialSection.style.display = 'none';
+            } else if (method === 'units') {
+                casesSection.style.display = 'none';
+                unitsSection.style.display = 'block';
+                partialSection.style.display = 'none';
+            } else if (method === 'both') {
+                casesSection.style.display = 'block';
+                unitsSection.style.display = 'none';
+                partialSection.style.display = 'block';
+            }
+        }
+
+        function calculatePullTotal() {
+            const method = document.getElementById('pullMethod').value;
+            const caseQty = window.currentPullCaseQty || 1;
+            let total = 0;
+            
+            if (method === 'cases') {
+                const cases = parseInt(document.getElementById('pullCases').value) || 0;
+                total = cases * caseQty;
+            } else if (method === 'units') {
+                total = parseInt(document.getElementById('pullUnits').value) || 0;
+            } else if (method === 'both') {
+                const cases = parseInt(document.getElementById('pullCases').value) || 0;
+                const partial = parseInt(document.getElementById('pullPartialUnits').value) || 0;
+                total = (cases * caseQty) + partial;
+            }
+            
+            document.getElementById('pullQuantity').value = total > 0 ? total : '';
+        }
+
+        function closePullModal() {
+            document.getElementById('pullModal').classList.remove('active');
+            pullingIndex = -1;
+        }
+
+        function confirmPull() {
+            if (pullingIndex === -1) return;
+
+            const item = inventory[pullingIndex];
+            const pullQty = parseInt(document.getElementById('pullQuantity').value);
+            const pulledBy = document.getElementById('pulledBy').value.trim();
+            const reason = document.getElementById('pullReason').value.trim();
+            const method = document.getElementById('pullMethod').value;
+
+            if (!pullQty || pullQty <= 0) {
+                alert('Please enter a valid quantity to pull');
+                return;
+            }
+
+            if (pullQty > item.quantity) {
+                alert(`Cannot pull ${pullQty} units. Only ${item.quantity} units available.`);
+                return;
+            }
+
+            // Build confirmation message
+            const cases = Math.floor(pullQty / item.caseQty);
+            const remaining = pullQty % item.caseQty;
+            let confirmMsg = `Pull ${pullQty} units`;
+            if (cases > 0) {
+                confirmMsg += ` (${cases} case${cases > 1 ? 's' : ''}`;
+                if (remaining > 0) {
+                    confirmMsg += ` + ${remaining} units`;
+                }
+                confirmMsg += ')';
+            }
+            confirmMsg += ` from ${item.sku} - ${item.description}?`;
+
+            if (!confirm(confirmMsg)) return;
+
+            // Update quantity
+            item.quantity -= pullQty;
+
+            // Add to pull history
+            if (!item.pullHistory) {
+                item.pullHistory = [];
+            }
+            
+            item.pullHistory.push({
+                timestamp: new Date().toISOString(),
+                quantity: pullQty,
+                pulledBy: pulledBy || 'Unknown',
+                reason: reason || 'No reason specified',
+                remainingQty: item.quantity
+            });
+
+            saveInventory();
+            updateTable();
+            updateStats();
+            closePullModal();
+
+            // Show confirmation
+            alert(`Successfully pulled ${pullQty} units from ${item.sku}. Remaining: ${item.quantity} units`);
+        }
+
+        function viewPullHistory() {
+            if (pullingIndex === -1) return;
+            
+            const item = inventory[pullingIndex];
+            const historyContent = document.getElementById('pullHistoryContent');
+            
+            if (!item.pullHistory || item.pullHistory.length === 0) {
+                historyContent.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 40px;">No pull history for this item</p>';
+            } else {
+                historyContent.innerHTML = `
+                    <h3>${item.sku} - ${item.description}</h3>
+                    <p><strong>Current Quantity:</strong> ${item.quantity} units</p>
+                    <hr style="margin: 20px 0;">
+                    ${item.pullHistory.slice().reverse().map(pull => {
+                        const date = new Date(pull.timestamp);
+                        return `
+                            <div class="lot-entry">
+                                <div class="lot-entry-header">
+                                    <strong>${date.toLocaleString()}</strong>
+                                    <span style="color: #667eea; font-weight: bold;">-${pull.quantity} units</span>
+                                </div>
+                                <p><strong>Pulled By:</strong> ${pull.pulledBy}</p>
+                                <p><strong>Reason:</strong> ${pull.reason}</p>
+                                <p><strong>Remaining After Pull:</strong> ${pull.remainingQty} units</p>
+                            </div>
+                        `;
+                    }).join('')}
+                `;
+            }
+            
+            document.getElementById('pullHistoryModal').classList.add('active');
+        }
+
+        function closePullHistoryModal() {
+            document.getElementById('pullHistoryModal').classList.remove('active');
+        }
+
+        function exportPullHistory() {
+            let allPulls = [];
+            
+            inventory.forEach(item => {
+                if (item.pullHistory && item.pullHistory.length > 0) {
+                    item.pullHistory.forEach(pull => {
+                        allPulls.push({
+                            'Date/Time': new Date(pull.timestamp).toLocaleString(),
+                            'SKU': item.sku,
+                            'Description': item.description,
+                            'Quantity Pulled': pull.quantity,
+                            'Pulled By': pull.pulledBy,
+                            'Reason': pull.reason,
+                            'Remaining After': pull.remainingQty
+                        });
+                    });
+                }
+            });
+
+            if (allPulls.length === 0) {
+                alert('No pull history to export');
+                return;
+            }
+
+            // Sort by date descending
+            allPulls.sort((a, b) => new Date(b['Date/Time']) - new Date(a['Date/Time']));
+
+            const ws = XLSX.utils.json_to_sheet(allPulls);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Pull History");
+            
+            XLSX.writeFile(wb, `Suvie_Pull_History_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // SKU Summary functions
+        function toggleSKUSummary() {
+            const section = document.getElementById('skuSummarySection');
+            if (section.style.display === 'none') {
+                section.style.display = 'block';
+                generateSKUSummary();
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function generateSKUSummary() {
+            // Group inventory by SKU
+            const skuGroups = {};
+            
+            inventory.forEach(item => {
+                if (!skuGroups[item.sku]) {
+                    skuGroups[item.sku] = {
+                        sku: item.sku,
+                        description: item.description,
+                        caseQty: item.caseQty,
+                        vendor: item.vendor,
+                        minStock: item.minStock,
+                        items: []
+                    };
+                }
+                skuGroups[item.sku].items.push(item);
+            });
+
+            // Calculate totals for each SKU
+            const summaryData = Object.values(skuGroups).map(group => {
+                const totalUnits = group.items.reduce((sum, item) => sum + item.quantity, 0);
+                const totalCases = Math.floor(totalUnits / group.caseQty);
+                const partialUnits = totalUnits % group.caseQty;
+                const lotCount = group.items.length;
+                
+                // Get unique lot codes
+                const lots = group.items
+                    .map(item => item.lotCode)
+                    .filter(lot => lot && lot !== '');
+                const uniqueLots = [...new Set(lots)];
+
+                // Check expiration status
+                let hasExpiring = false;
+                let hasExpired = false;
+                const today = new Date();
+                
+                group.items.forEach(item => {
+                    if (item.expDate) {
+                        const expDate = new Date(item.expDate);
+                        const daysUntilExp = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+                        if (daysUntilExp < 0) hasExpired = true;
+                        else if (daysUntilExp <= 30) hasExpiring = true;
+                    }
+                });
+
+                const isLowStock = totalUnits <= group.minStock;
+
+                return {
+                    sku: group.sku,
+                    description: group.description,
+                    caseQty: group.caseQty,
+                    totalUnits: totalUnits,
+                    totalCases: totalCases,
+                    partialUnits: partialUnits,
+                    lotCount: lotCount,
+                    uniqueLots: uniqueLots,
+                    vendor: group.vendor,
+                    minStock: group.minStock,
+                    isLowStock: isLowStock,
+                    hasExpiring: hasExpiring,
+                    hasExpired: hasExpired,
+                    items: group.items
+                };
+            });
+
+            // Sort by SKU
+            summaryData.sort((a, b) => a.sku.localeCompare(b.sku));
+
+            // Render the summary table
+            const content = document.getElementById('skuSummaryContent');
+            
+            if (summaryData.length === 0) {
+                content.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 40px;">No inventory items</p>';
+                return;
+            }
+
+            content.innerHTML = `
+                <table class="sku-summary-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"></th>
+                            <th>SKU</th>
+                            <th>Description</th>
+                            <th>Total Units</th>
+                            <th>Cases</th>
+                            <th>Partial</th>
+                            <th>Lots</th>
+                            <th>Vendor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${summaryData.map((sku, index) => {
+                            let statusBadges = [];
+                            if (sku.isLowStock) statusBadges.push('<span class="status-badge status-low">Low Stock</span>');
+                            if (sku.hasExpired) statusBadges.push('<span class="status-badge expired-badge">Expired</span>');
+                            if (sku.hasExpiring) statusBadges.push('<span class="status-badge expiring-badge">Expiring</span>');
+                            if (statusBadges.length === 0) statusBadges.push('<span class="status-badge status-normal">Normal</span>');
+
+                            return `
+                                <tr class="sku-summary-row" onclick="toggleSKUDetail(${index})" id="skuRow${index}">
+                                    <td><span class="expand-icon" id="expandIcon${index}">▶</span></td>
+                                    <td><strong>${sku.sku}</strong></td>
+                                    <td>${sku.description}</td>
+                                    <td><strong>${sku.totalUnits.toLocaleString()}</strong></td>
+                                    <td>${sku.totalCases.toLocaleString()}</td>
+                                    <td>${sku.partialUnits}</td>
+                                    <td>${sku.lotCount}</td>
+                                    <td>${sku.vendor}</td>
+                                    <td>${statusBadges.join(' ')}</td>
+                                </tr>
+                                <tr class="sku-detail-row" id="skuDetail${index}" style="display: none;">
+                                    <td colspan="9">
+                                        <div class="sku-detail-content">
+                                            <h4 style="margin-bottom: 10px;">Lot Breakdown for ${sku.sku}</h4>
+                                            ${sku.items.map(item => {
+                                                const cases = Math.floor(item.quantity / item.caseQty);
+                                                const partial = item.quantity % item.caseQty;
+                                                const expStatus = item.expDate ? (() => {
+                                                    const expDate = new Date(item.expDate);
+                                                    const daysUntilExp = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+                                                    if (daysUntilExp < 0) return '<span class="status-badge expired-badge">Expired</span>';
+                                                    if (daysUntilExp <= 30) return '<span class="status-badge expiring-badge">Expiring Soon</span>';
+                                                    return '';
+                                                })() : '';
+
+                                                return `
+                                                    <div style="padding: 10px; background: #f8f9fa; border-radius: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                                        <div>
+                                                            ${item.lotCode ? `<span class="lot-badge">Lot: ${item.lotCode}</span>` : '<span class="lot-badge">No Lot Code</span>'}
+                                                            ${item.expDate ? `<span class="lot-badge">Exp: ${new Date(item.expDate).toLocaleDateString()}</span>` : ''}
+                                                            ${expStatus}
+                                                        </div>
+                                                        <div>
+                                                            <strong>${item.quantity} units</strong> (${cases} cases + ${partial} partial)
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                            <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #dee2e6;">
+                                                <strong>Min Stock Alert:</strong> ${sku.minStock} units | 
+                                                <strong>Case Qty:</strong> ${sku.caseQty} units/case
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function toggleSKUDetail(index) {
+            const detailRow = document.getElementById(`skuDetail${index}`);
+            const icon = document.getElementById(`expandIcon${index}`);
+            
+            if (detailRow.style.display === 'none') {
+                detailRow.style.display = 'table-row';
+                icon.classList.add('expanded');
+            } else {
+                detailRow.style.display = 'none';
+                icon.classList.remove('expanded');
+            }
+        }
+
+        function filterSKUSummary() {
+            const searchTerm = document.getElementById('skuSummarySearch').value.toLowerCase();
+            const table = document.querySelector('.sku-summary-table tbody');
+            const rows = table.querySelectorAll('tr.sku-summary-row');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const detailRow = row.nextElementSibling;
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                    // Keep detail row state
+                } else {
+                    row.style.display = 'none';
+                    if (detailRow) detailRow.style.display = 'none';
+                }
+            });
+        }
+
+        function exportSKUSummary() {
+            // Group inventory by SKU
+            const skuGroups = {};
+            
+            inventory.forEach(item => {
+                if (!skuGroups[item.sku]) {
+                    skuGroups[item.sku] = {
+                        sku: item.sku,
+                        description: item.description,
+                        caseQty: item.caseQty,
+                        vendor: item.vendor,
+                        items: []
+                    };
+                }
+                skuGroups[item.sku].items.push(item);
+            });
+
+            const summaryData = Object.values(skuGroups).map(group => {
+                const totalUnits = group.items.reduce((sum, item) => sum + item.quantity, 0);
+                const totalCases = Math.floor(totalUnits / group.caseQty);
+                const partialUnits = totalUnits % group.caseQty;
+                const lotCount = group.items.length;
+
+                return {
+                    'SKU': group.sku,
+                    'Description': group.description,
+                    'Total Units': totalUnits,
+                    'Total Cases': totalCases,
+                    'Partial Units': partialUnits,
+                    'Number of Lots': lotCount,
+                    'Case Qty': group.caseQty,
+                    'Vendor': group.vendor
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(summaryData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "SKU Summary");
+            
+            XLSX.writeFile(wb, `Suvie_SKU_Summary_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // Bulk Receive functions
+        function openBulkReceive() {
+            const content = document.getElementById('bulkReceiveContent');
+            
+            content.innerHTML = inventory.map((item, index) => `
+                <div class="bulk-receive-item" id="bulkItem${index}">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <input type="checkbox" class="bulk-receive-checkbox" id="bulkCheck${index}" style="margin-right: 10px;">
+                        <div style="flex: 1;">
+                            <strong>${item.sku}</strong> - ${item.description}
+                            <br>
+                            <small style="color: #6c757d;">Case Qty: ${item.caseQty} | Current: ${item.quantity} units | Vendor: ${item.vendor}</small>
+                        </div>
+                    </div>
+                    <div class="bulk-receive-row">
+                        <div>
+                            <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Cases</label>
+                            <input type="number" id="bulkCases${index}" min="0" value="0" placeholder="Cases">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Partial</label>
+                            <input type="number" id="bulkPartial${index}" min="0" value="0" placeholder="Units">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Total</label>
+                            <input type="number" id="bulkTotal${index}" readonly style="background: #e9ecef; font-weight: bold;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Lot Code</label>
+                            <input type="text" id="bulkLot${index}" placeholder="Optional" value="${item.lotCode || ''}">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Exp Date</label>
+                            <input type="date" id="bulkExp${index}" value="${item.expDate || ''}">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Notes</label>
+                            <input type="text" id="bulkNotes${index}" placeholder="Optional">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add event listeners for auto-calculation
+            inventory.forEach((item, index) => {
+                document.getElementById(`bulkCases${index}`).addEventListener('input', () => updateBulkTotal(index));
+                document.getElementById(`bulkPartial${index}`).addEventListener('input', () => updateBulkTotal(index));
+            });
+
+            document.getElementById('selectAllReceive').checked = false;
+            document.getElementById('bulkReceiveSearch').value = '';
+            document.getElementById('bulkReceiveModal').classList.add('active');
+        }
+
+        function closeBulkReceive() {
+            document.getElementById('bulkReceiveModal').classList.remove('active');
+        }
+
+        function updateBulkTotal(index) {
+            const cases = parseInt(document.getElementById(`bulkCases${index}`).value) || 0;
+            const partial = parseInt(document.getElementById(`bulkPartial${index}`).value) || 0;
+            const caseQty = inventory[index].caseQty;
+            const total = (cases * caseQty) + partial;
+            document.getElementById(`bulkTotal${index}`).value = total;
+        }
+
+        function toggleSelectAllReceive() {
+            const checkboxes = document.querySelectorAll('.bulk-receive-checkbox');
+            const selectAll = document.getElementById('selectAllReceive').checked;
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll;
+            });
+        }
+
+        function filterBulkReceive() {
+            const searchTerm = document.getElementById('bulkReceiveSearch').value.toLowerCase();
+            inventory.forEach((item, index) => {
+                const element = document.getElementById(`bulkItem${index}`);
+                const matches = item.sku.toLowerCase().includes(searchTerm) || 
+                               item.description.toLowerCase().includes(searchTerm) ||
+                               item.vendor.toLowerCase().includes(searchTerm);
+                element.style.display = matches ? 'block' : 'none';
+            });
+        }
+
+        function processBulkReceive() {
+            const receipts = [];
+            let selectedCount = 0;
+
+            inventory.forEach((item, index) => {
+                const checkbox = document.getElementById(`bulkCheck${index}`);
+                if (checkbox && checkbox.checked) {
+                    const cases = parseInt(document.getElementById(`bulkCases${index}`).value) || 0;
+                    const partial = parseInt(document.getElementById(`bulkPartial${index}`).value) || 0;
+                    const total = (cases * item.caseQty) + partial;
+
+                    if (total > 0) {
+                        receipts.push({
+                            index: index,
+                            cases: cases,
+                            partial: partial,
+                            total: total,
+                            lotCode: document.getElementById(`bulkLot${index}`).value.trim(),
+                            expDate: document.getElementById(`bulkExp${index}`).value,
+                            notes: document.getElementById(`bulkNotes${index}`).value.trim()
+                        });
+                        selectedCount++;
+                    }
+                }
+            });
+
+            if (receipts.length === 0) {
+                alert('Please select items and enter quantities to receive');
+                return;
+            }
+
+            const confirmMsg = `Process ${receipts.length} receipt(s) for ${selectedCount} item(s)?`;
+            if (!confirm(confirmMsg)) return;
+
+            let successCount = 0;
+            receipts.forEach(receipt => {
+                const item = inventory[receipt.index];
+                
+                // Update quantity
+                item.quantity += receipt.total;
+
+                // Update lot and exp if provided
+                if (receipt.lotCode) item.lotCode = receipt.lotCode;
+                if (receipt.expDate) item.expDate = receipt.expDate;
+
+                // Add to receive history
+                if (!item.receiveHistory) item.receiveHistory = [];
+                item.receiveHistory.push({
+                    timestamp: new Date().toISOString(),
+                    cases: receipt.cases,
+                    partialUnits: receipt.partial,
+                    totalQuantity: receipt.total,
+                    lotCode: receipt.lotCode || 'N/A',
+                    expDate: receipt.expDate || 'N/A',
+                    receivedBy: 'Bulk Receive',
+                    notes: receipt.notes || 'Bulk receiving operation',
+                    newTotalQty: item.quantity
+                });
+
+                successCount++;
+            });
+
+            saveInventory();
+            updateTable();
+            updateStats();
+            closeBulkReceive();
+
+            alert(`Successfully received ${successCount} item(s)!`);
+        }
+
+        // Physical Count functions
+        function openPhysicalCount() {
+            const content = document.getElementById('physicalCountContent');
+            
+            content.innerHTML = inventory.map((item, index) => {
+                const cases = Math.floor(item.quantity / item.caseQty);
+                const partial = item.quantity % item.caseQty;
+                
+                return `
+                    <div class="count-item" id="countItem${index}">
+                        <div class="count-row">
+                            <div>
+                                <strong>${item.sku}</strong> - ${item.description}
+                                <br>
+                                <small style="color: #6c757d;">Case Qty: ${item.caseQty}</small>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">System Qty</label>
+                                <input type="text" value="${item.quantity}" readonly style="background: #f8f9fa; font-weight: bold;">
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Counted Qty</label>
+                                <input type="number" id="counted${index}" min="0" placeholder="Count" onchange="calculateVariance(${index})">
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Variance</label>
+                                <div id="variance${index}" class="variance variance-zero">-</div>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.85em; margin-bottom: 3px;">Notes</label>
+                                <input type="text" id="countNotes${index}" placeholder="Explain variance">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('countTotalItems').textContent = inventory.length;
+            document.getElementById('countedItems').textContent = '0';
+            document.getElementById('physicalCountSearch').value = '';
+            document.getElementById('physicalCountModal').classList.add('active');
+        }
+
+        function closePhysicalCount() {
+            document.getElementById('physicalCountModal').classList.remove('active');
+        }
+
+        function calculateVariance(index) {
+            const item = inventory[index];
+            const systemQty = item.quantity;
+            const countedQty = parseInt(document.getElementById(`counted${index}`).value);
+            const varianceDiv = document.getElementById(`variance${index}`);
+
+            if (isNaN(countedQty) || countedQty === '') {
+                varianceDiv.textContent = '-';
+                varianceDiv.className = 'variance variance-zero';
+                updateCountedItems();
+                return;
+            }
+
+            const variance = countedQty - systemQty;
+            
+            if (variance > 0) {
+                varianceDiv.textContent = `+${variance}`;
+                varianceDiv.className = 'variance variance-positive';
+            } else if (variance < 0) {
+                varianceDiv.textContent = `${variance}`;
+                varianceDiv.className = 'variance variance-negative';
+            } else {
+                varianceDiv.textContent = '0';
+                varianceDiv.className = 'variance variance-zero';
+            }
+
+            updateCountedItems();
+        }
+
+        function updateCountedItems() {
+            let counted = 0;
+            inventory.forEach((item, index) => {
+                const countedQty = document.getElementById(`counted${index}`).value;
+                if (countedQty !== '') {
+                    counted++;
+                }
+            });
+            document.getElementById('countedItems').textContent = counted;
+        }
+
+        function filterPhysicalCount() {
+            const searchTerm = document.getElementById('physicalCountSearch').value.toLowerCase();
+            inventory.forEach((item, index) => {
+                const element = document.getElementById(`countItem${index}`);
+                const matches = item.sku.toLowerCase().includes(searchTerm) || 
+                               item.description.toLowerCase().includes(searchTerm);
+                element.style.display = matches ? 'block' : 'none';
+            });
+        }
+
+        function exportCountSheet() {
+            const data = inventory.map(item => ({
+                'SKU': item.sku,
+                'Description': item.description,
+                'Case Qty': item.caseQty,
+                'System Quantity': item.quantity,
+                'Counted Quantity': '',
+                'Variance': '',
+                'Notes': ''
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Physical Count");
+            
+            XLSX.writeFile(wb, `Suvie_Physical_Count_Sheet_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            alert('Count sheet exported! You can print this and use it for physical counting.');
+        }
+
+        function applyPhysicalCount() {
+            const adjustments = [];
+            let countedItems = 0;
+
+            inventory.forEach((item, index) => {
+                const countedQty = parseInt(document.getElementById(`counted${index}`).value);
+                if (!isNaN(countedQty) && countedQty !== '') {
+                    const variance = countedQty - item.quantity;
+                    if (variance !== 0) {
+                        adjustments.push({
+                            index: index,
+                            systemQty: item.quantity,
+                            countedQty: countedQty,
+                            variance: variance,
+                            notes: document.getElementById(`countNotes${index}`).value.trim()
+                        });
+                    }
+                    countedItems++;
+                }
+            });
+
+            if (adjustments.length === 0) {
+                alert('No adjustments needed. All counted quantities match system quantities.');
+                return;
+            }
+
+            const confirmMsg = `Apply ${adjustments.length} adjustment(s) out of ${countedItems} counted item(s)?\n\nThis will update inventory quantities to match physical count.`;
+            if (!confirm(confirmMsg)) return;
+
+            adjustments.forEach(adj => {
+                const item = inventory[adj.index];
+                const oldQty = item.quantity;
+                
+                // Update quantity
+                item.quantity = adj.countedQty;
+
+                // Add to adjustment history
+                if (!item.adjustmentHistory) item.adjustmentHistory = [];
+                item.adjustmentHistory.push({
+                    timestamp: new Date().toISOString(),
+                    type: 'Physical Count',
+                    oldQuantity: oldQty,
+                    newQuantity: adj.countedQty,
+                    variance: adj.variance,
+                    notes: adj.notes || 'Physical count adjustment',
+                    adjustedBy: 'Physical Count'
+                });
+            });
+
+            saveInventory();
+            updateTable();
+            updateStats();
+            closePhysicalCount();
+
+            alert(`Successfully applied ${adjustments.length} adjustment(s)!`);
+        }
+
+        // Receive Item functions
+        function receiveItem(index) {
+            receivingIndex = index;
+            const item = inventory[index];
+            
+            const receiveItemInfo = document.getElementById('receiveItemInfo');
+            receiveItemInfo.innerHTML = `
+                <h3>${item.description}</h3>
+                <p><strong>SKU:</strong> ${item.sku}</p>
+                <p><strong>Current Quantity:</strong> ${item.quantity} units (${Math.floor(item.quantity / item.caseQty)} cases + ${item.quantity % item.caseQty} partial)</p>
+                <p><strong>Case Quantity:</strong> ${item.caseQty} units per case</p>
+                <p><strong>Vendor:</strong> ${item.vendor}</p>
+            `;
+            
+            document.getElementById('receiveCases').value = '0';
+            document.getElementById('receivePartial').value = '0';
+            document.getElementById('receiveTotal').value = '0';
+            document.getElementById('receiveLotCode').value = item.lotCode || '';
+            document.getElementById('receiveExpDate').value = item.expDate || '';
+            document.getElementById('receivedBy').value = '';
+            document.getElementById('receiveNotes').value = '';
+            
+            document.getElementById('receiveModal').classList.add('active');
+        }
+
+        function closeReceiveModal() {
+            document.getElementById('receiveModal').classList.remove('active');
+            receivingIndex = -1;
+        }
+
+        function calculateReceiveTotal() {
+            if (receivingIndex === -1) return;
+            
+            const item = inventory[receivingIndex];
+            const cases = parseInt(document.getElementById('receiveCases').value) || 0;
+            const partial = parseInt(document.getElementById('receivePartial').value) || 0;
+            
+            const total = (cases * item.caseQty) + partial;
+            document.getElementById('receiveTotal').value = total;
+        }
+
+        function confirmReceive() {
+            if (receivingIndex === -1) return;
+
+            const item = inventory[receivingIndex];
+            const cases = parseInt(document.getElementById('receiveCases').value) || 0;
+            const partial = parseInt(document.getElementById('receivePartial').value) || 0;
+            const total = (cases * item.caseQty) + partial;
+            const lotCode = document.getElementById('receiveLotCode').value.trim();
+            const expDate = document.getElementById('receiveExpDate').value;
+            const receivedBy = document.getElementById('receivedBy').value.trim();
+            const notes = document.getElementById('receiveNotes').value.trim();
+
+            if (total <= 0) {
+                alert('Please enter a quantity to receive (cases and/or partial units)');
+                return;
+            }
+
+            // Confirm the receipt
+            let confirmMsg = `Receive ${total} units`;
+            if (cases > 0) {
+                confirmMsg += ` (${cases} case${cases > 1 ? 's' : ''}`;
+                if (partial > 0) {
+                    confirmMsg += ` + ${partial} partial units`;
+                }
+                confirmMsg += ')';
+            } else if (partial > 0) {
+                confirmMsg += ` (${partial} partial units)`;
+            }
+            confirmMsg += ` into ${item.sku} - ${item.description}?`;
+
+            if (!confirm(confirmMsg)) return;
+
+            // Update quantity
+            item.quantity += total;
+
+            // Update lot code and expiration if provided
+            if (lotCode) {
+                item.lotCode = lotCode;
+            }
+            if (expDate) {
+                item.expDate = expDate;
+            }
+
+            // Add to receive history
+            if (!item.receiveHistory) {
+                item.receiveHistory = [];
+            }
+            
+            item.receiveHistory.push({
+                timestamp: new Date().toISOString(),
+                cases: cases,
+                partialUnits: partial,
+                totalQuantity: total,
+                lotCode: lotCode || 'N/A',
+                expDate: expDate || 'N/A',
+                receivedBy: receivedBy || 'Unknown',
+                notes: notes || 'No notes',
+                newTotalQty: item.quantity
+            });
+
+            saveInventory();
+            updateTable();
+            updateStats();
+            closeReceiveModal();
+
+            // Show confirmation
+            alert(`Successfully received ${total} units into ${item.sku}. New total: ${item.quantity} units`);
+        }
+
+        function viewReceiveHistory() {
+            if (receivingIndex === -1) return;
+            
+            const item = inventory[receivingIndex];
+            const historyContent = document.getElementById('receiveHistoryContent');
+            
+            if (!item.receiveHistory || item.receiveHistory.length === 0) {
+                historyContent.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 40px;">No receiving history for this item</p>';
+            } else {
+                historyContent.innerHTML = `
+                    <h3>${item.sku} - ${item.description}</h3>
+                    <p><strong>Current Quantity:</strong> ${item.quantity} units</p>
+                    <hr style="margin: 20px 0;">
+                    ${item.receiveHistory.slice().reverse().map(receive => {
+                        const date = new Date(receive.timestamp);
+                        return `
+                            <div class="lot-entry">
+                                <div class="lot-entry-header">
+                                    <strong>${date.toLocaleString()}</strong>
+                                    <span style="color: #20c997; font-weight: bold;">+${receive.totalQuantity} units</span>
+                                </div>
+                                <p><strong>Cases:</strong> ${receive.cases} | <strong>Partial Units:</strong> ${receive.partialUnits}</p>
+                                <p><strong>Lot Code:</strong> ${receive.lotCode}</p>
+                                <p><strong>Expiration:</strong> ${receive.expDate !== 'N/A' ? new Date(receive.expDate).toLocaleDateString() : 'N/A'}</p>
+                                <p><strong>Received By:</strong> ${receive.receivedBy}</p>
+                                <p><strong>Notes:</strong> ${receive.notes}</p>
+                                <p><strong>Total After Receipt:</strong> ${receive.newTotalQty} units</p>
+                            </div>
+                        `;
+                    }).join('')}
+                `;
+            }
+            
+            document.getElementById('receiveHistoryModal').classList.add('active');
+        }
+
+        function closeReceiveHistoryModal() {
+            document.getElementById('receiveHistoryModal').classList.remove('active');
+        }
+
+        function exportReceiveHistory() {
+            let allReceives = [];
+            
+            inventory.forEach(item => {
+                if (item.receiveHistory && item.receiveHistory.length > 0) {
+                    item.receiveHistory.forEach(receive => {
+                        allReceives.push({
+                            'Date/Time': new Date(receive.timestamp).toLocaleString(),
+                            'SKU': item.sku,
+                            'Description': item.description,
+                            'Cases': receive.cases,
+                            'Partial Units': receive.partialUnits,
+                            'Total Quantity': receive.totalQuantity,
+                            'Lot Code': receive.lotCode,
+                            'Expiration Date': receive.expDate !== 'N/A' ? receive.expDate : '',
+                            'Received By': receive.receivedBy,
+                            'Notes': receive.notes,
+                            'Total After': receive.newTotalQty
+                        });
+                    });
+                }
+            });
+
+            if (allReceives.length === 0) {
+                alert('No receiving history to export');
+                return;
+            }
+
+            // Sort by date descending
+            allReceives.sort((a, b) => new Date(b['Date/Time']) - new Date(a['Date/Time']));
+
+            const ws = XLSX.utils.json_to_sheet(allReceives);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Receiving History");
+            
+            XLSX.writeFile(wb, `Suvie_Receiving_History_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // Barcode functions
+        function showBarcode(index) {
+            const item = inventory[index];
+            const barcodeContent = document.getElementById('barcodeContent');
+            
+            const expDateFormatted = item.expDate ? new Date(item.expDate).toLocaleDateString() : 'N/A';
+            
+            barcodeContent.innerHTML = `
+                <h3>${item.description}</h3>
+                <svg id="barcode"></svg>
+                <div class="barcode-info">
+                    <p><strong>SKU:</strong> ${item.sku}</p>
+                    <p><strong>Vendor:</strong> ${item.vendor}</p>
+                    <p><strong>Lot Code:</strong> ${item.lotCode || 'N/A'}</p>
+                    <p><strong>Expiration:</strong> ${expDateFormatted}</p>
+                    <p><strong>Case Qty:</strong> ${item.caseQty} | <strong>Quantity:</strong> ${item.quantity}</p>
+                </div>
+            `;
+            
+            // Generate barcode
+            JsBarcode("#barcode", item.sku, {
+                format: "CODE128",
+                width: 2,
+                height: 100,
+                displayValue: true,
+                fontSize: 20,
+                margin: 10
+            });
+            
+            document.getElementById('barcodeModal').classList.add('active');
+        }
+
+        function closeBarcodeModal() {
+            document.getElementById('barcodeModal').classList.remove('active');
+        }
+
+        function printBarcode() {
+            const printContent = document.getElementById('barcodeContent').innerHTML;
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>Print Barcode</title>');
+            printWindow.document.write('<style>body{font-family:Arial;text-align:center;padding:20px;}svg{margin:20px 0;}.barcode-info{text-align:left;max-width:400px;margin:0 auto;}</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write(printContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Export functions
+        function exportToExcel() {
+            const data = inventory.map(item => ({
+                'SKU': item.sku,
+                'Description': item.description,
+                'Lot Code': item.lotCode || '',
+                'Expiration Date': item.expDate || '',
+                'Case Quantity': item.caseQty,
+                'Quantity (Units)': item.quantity,
+                'Cases': Math.floor(item.quantity / item.caseQty),
+                'Vendor': item.vendor,
+                'Min Stock': item.minStock,
+                'Status': item.quantity <= item.minStock ? 'Low Stock' : 'Normal'
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Inventory");
+            
+            // Auto-size columns
+            const maxWidth = data.reduce((w, r) => Math.max(w, r['Description'].length), 10);
+            ws['!cols'] = [
+                {wch: 15}, {wch: maxWidth}, {wch: 15}, {wch: 15}, 
+                {wch: 12}, {wch: 15}, {wch: 10}, {wch: 20}, {wch: 10}, {wch: 12}
+            ];
+
+            XLSX.writeFile(wb, `Suvie_Inventory_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function exportToGoogleSheets() {
+            const data = inventory.map(item => ({
+                'SKU': item.sku,
+                'Description': item.description,
+                'Lot Code': item.lotCode || '',
+                'Expiration Date': item.expDate || '',
+                'Case Quantity': item.caseQty,
+                'Quantity (Units)': item.quantity,
+                'Cases': Math.floor(item.quantity / item.caseQty),
+                'Vendor': item.vendor,
+                'Min Stock': item.minStock,
+                'Status': item.quantity <= item.minStock ? 'Low Stock' : 'Normal'
+            }));
+
+            // Convert to CSV format
+            const headers = Object.keys(data[0]);
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(header => {
+                    const value = row[header].toString();
+                    return value.includes(',') ? `"${value}"` : value;
+                }).join(','))
+            ].join('\n');
+
+            // Create a blob and download
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Suvie_Inventory_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            alert('CSV file downloaded! You can now import this file into Google Sheets:\n1. Open Google Sheets\n2. File > Import\n3. Upload the CSV file');
+        }
+
+        function generateReport() {
+            const today = new Date().toLocaleDateString();
+            const totalItems = inventory.length;
+            const lowStockItems = inventory.filter(item => item.quantity <= item.minStock);
+            const expiringItems = inventory.filter(item => {
+                if (!item.expDate) return false;
+                const expDate = new Date(item.expDate);
+                const daysUntilExp = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
+                return daysUntilExp <= 30 && daysUntilExp >= 0;
+            });
+            const expiredItems = inventory.filter(item => {
+                if (!item.expDate) return false;
+                const expDate = new Date(item.expDate);
+                return expDate < new Date();
+            });
+
+            let reportHTML = `
+                <html>
+                <head>
+                    <title>Inventory Report - ${today}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; }
+                        h1 { color: #667eea; }
+                        .summary { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                        .summary-item { margin: 10px 0; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                        th { background: #667eea; color: white; }
+                        .alert { color: #ff6b6b; font-weight: bold; }
+                        .warning { color: #ffc107; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h1>🏭 Suvie Warehouse Inventory Report</h1>
+                    <p><strong>Report Date:</strong> ${today}</p>
+                    <p><strong>Location:</strong> Indianapolis</p>
+
+                    <div class="summary">
+                        <h2>Summary</h2>
+                        <div class="summary-item">📦 Total Items: ${totalItems}</div>
+                        <div class="summary-item">⚠️ Low Stock Items: ${lowStockItems.length}</div>
+                        <div class="summary-item">📅 Items Expiring Soon (30 days): ${expiringItems.length}</div>
+                        <div class="summary-item">❌ Expired Items: ${expiredItems.length}</div>
+                    </div>
+
+                    <h2>Complete Inventory</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Description</th>
+                                <th>Lot Code</th>
+                                <th>Exp. Date</th>
+                                <th>Quantity</th>
+                                <th>Cases</th>
+                                <th>Vendor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${inventory.map(item => {
+                                const cases = Math.floor(item.quantity / item.caseQty);
+                                const isLowStock = item.quantity <= item.minStock;
+                                const expStatus = item.expDate ? (() => {
+                                    const expDate = new Date(item.expDate);
+                                    const daysUntilExp = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
+                                    if (daysUntilExp < 0) return '<span class="alert">EXPIRED</span>';
+                                    if (daysUntilExp <= 30) return '<span class="warning">Expiring Soon</span>';
+                                    return 'OK';
+                                })() : '-';
+                                
+                                return `
+                                    <tr>
+                                        <td>${item.sku}</td>
+                                        <td>${item.description}</td>
+                                        <td>${item.lotCode || '-'}</td>
+                                        <td>${item.expDate ? new Date(item.expDate).toLocaleDateString() : '-'}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>${cases}</td>
+                                        <td>${item.vendor}</td>
+                                        <td>${isLowStock ? '<span class="alert">Low Stock</span>' : 'Normal'} ${expStatus !== '-' ? '| ' + expStatus : ''}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const printWindow = window.open('', '', 'height=800,width=1000');
+            printWindow.document.write(reportHTML);
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>
